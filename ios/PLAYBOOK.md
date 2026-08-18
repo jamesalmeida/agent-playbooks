@@ -1,0 +1,84 @@
+# GSV iOS shared playbook
+
+> Canonical git copy: [`jamesalmeida/agent-playbooks`](https://github.com/jamesalmeida/agent-playbooks) → `ios/PLAYBOOK.md`.
+
+Canonical ops playbook for **app-owner agents** (Konteks, Memex, Poaster, Sidney, Ooko, Relay, future Apple Dev bots) and the **Apple Developers** Mac head.
+
+Git home: private repo [agent-playbooks](https://github.com/jamesalmeida/agent-playbooks) (`ios/`). Mini working copy also at `/Users/james/dev/template-ios-docs/` until we symlink. Copy or link from app `CLAUDE.md` / agent briefings; keep this file as the source of truth for cross-app agent ops.
+
+---
+
+## 1. Main-first branch policy (only rule)
+
+**Work on `main`.** Commit and push to `main` in the app repo you own.
+
+| Do | Don’t |
+|----|--------|
+| Edit, commit, and push on `main` | Create a feature / `cursor/*` branch unless James **explicitly** asks |
+| If James asked for a branch: finish → **merge to `main`** → **delete local + remote** branch | Leave finished branches hanging |
+| One agent per repo at a time (follow up the existing run) | Dual-run two cloud agents on the same repo |
+| Stage **explicit paths** only (`git add path…`) | `git add -A` |
+
+James’s latest instruction wins over older “stay off main / always PR” notes. There is **no** standing stay-off-main rule.
+
+If you find leftover “always branch / never push main” text in a copied app template, treat **this playbook** as authoritative and fix the copy when you touch that app’s docs.
+
+---
+
+## 2. Cloud-agent launch SOP
+
+App-owner and Apple Dev bots launch cloud agents that must run on the Mac Mini worker — not a Linux cloud VM.
+
+### Launch settings
+
+| Field | Value |
+|-------|--------|
+| **Environment** | `{ type: machine, name: mac-mini }` (private worker / machine env named `mac-mini`) |
+| **`repo_url`** | That **app’s** GitHub URL (e.g. `https://github.com/jamesalmeida/memex`) — never a unrelated repo |
+| **Host** | Tersono-MacMini private worker |
+
+### Hard rules
+
+1. **Never clone onto Linux** for iOS / Xcode / signing / TestFlight work. If the run boots a Linux environment, stop and relaunch with `mac-mini`.
+2. **Do not kill** Cursor mobile workers or the mac-mini worker. Leave other agents’ sessions alone.
+3. **One cloud agent per repo at a time.** If a run for that app is already active, **follow up** that run — do not start a second parallel agent on the same repo.
+4. **Remote desktop:** prefer **Splashtop**. Do **not** leave Chrome Remote Desktop open (it fights Splashtop / the Mini session). Close CRD when done; don’t leave it parked.
+
+### Docs-only / playbook edits on the Mini
+
+When updating this playbook or `/Users/james/dev/AGENTS.md` from a Mini agent: edit in place on `main` (this folder is **not** its own git repo). Do not invent a GitHub remote for `template-ios-docs` unless James asks.
+
+---
+
+## 3. When to ping Macs (Apple Developers head)
+
+**App-owner agents implement product features themselves** (SwiftUI, Convex, docs in their app). Ping the **Apple Developers** / Mac Mini head only when the work needs the Mac, signing, or shared infra:
+
+| Ping Macs for | App-owners do themselves |
+|---------------|---------------------------|
+| **TestFlight** archive/upload (`scripts/archive-testflight.sh --confirm`) | Feature code, UI, backend, PRD-PROGRESS |
+| **Date-build bump** `YYYY.MM.DD.N` — **always increment before archive** | Design/docs product decisions inside the app |
+| Xcode / Simulator UI that needs the live Mac display | Reading/writing app source on the Mini checkout |
+| **CRD / Splashtop** session issues | Following up their own cloud agent run |
+| Worker down, signing failures, ASC / API key / provisioning | Convex `dev` pushes for their own project (when already set up) |
+| Playbook / infra shared by other apps (`template-ios-docs`, kit release process, Mini worker) | App-local README / CLAUDE tweaks |
+
+### TestFlight build numbers (reminder)
+
+Format: `YYYY.MM.DD.N` (zero-padded month/day; `N` = nth build that calendar day).
+
+1. **Always bump** `CURRENT_PROJECT_VERSION` **before** archive / TestFlight.
+2. Same day → increment `N` only. New day → `YYYY.MM.DD.1`.
+3. Never let Xcode Organizer “Manage Version and Build Number.”
+4. Ship reply includes build number + TestFlight deep link (`docs/TESTFLIGHT-RELEASE.md` / user rule `ios-commit-push-testflight`).
+
+---
+
+## Related paths
+
+| Path | Role |
+|------|------|
+| `/Users/james/dev/AGENTS.md` | Dev-folder map; **main-first** (must match this playbook) |
+| `/Users/james/dev/template-ios-docs/CLAUDE.md` | Per-app agent template (concurrency = main-first) |
+| `/Users/james/dev/template-ios-docs/docs/TESTFLIGHT-RELEASE.md` | Per-app TestFlight recipe template |
+| `/Users/james/dev/gsv-ios-kit` | Shared SPM (git tag + `exactVersion`) |
