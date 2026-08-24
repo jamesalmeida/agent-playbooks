@@ -27,7 +27,9 @@ If you find leftover “always branch / never push main” text in a copied app 
 
 ## 2. Cloud-agent launch SOP
 
-App-owner and Apple Dev bots launch cloud agents that must run on the Mac Mini worker — not a Linux cloud VM.
+**All app code** (features, refactors, repo edits) goes through a **Cursor cloud agent**. Do **not** implement in a Grok Bot turn.
+
+App-owner and Apple Dev bots launch that agent on the Mac Mini worker — not a Linux cloud VM.
 
 ### Launch settings
 
@@ -35,6 +37,8 @@ App-owner and Apple Dev bots launch cloud agents that must run on the Mac Mini w
 |-------|--------|
 | **Environment** | `{ type: machine, name: mac-mini }` (private worker / machine env named `mac-mini`) |
 | **`repo_url`** | That **app’s** GitHub URL (e.g. `https://github.com/jamesalmeida/memex`) — never a unrelated repo |
+| **Checkout** | `/Users/james/dev/<repo>` on the Mini — do not clone onto Linux |
+| **Branch** | `main` (see §1) |
 | **Host** | Tersono-MacMini private worker |
 
 ### Hard rules
@@ -52,16 +56,20 @@ When updating this playbook or `/Users/james/dev/AGENTS.md` from a Mini agent: e
 
 ## 3. When to ping Macs (Apple Developers head)
 
-**App-owner agents implement product features themselves** (SwiftUI, Convex, docs in their app). Ping the **Apple Developers** / Mac Mini head only when the work needs the Mac, signing, or shared infra:
+App-owners **launch a Cursor cloud agent** for product work (SwiftUI, Convex, docs in their app). Do not write that code in a Grok Bot turn.
 
-| Ping Macs for | App-owners do themselves |
-|---------------|---------------------------|
+**Macs still owns** TestFlight, Xcode/Simulator UI, Chrome Remote Desktop, Mini worker/signing, and shared playbook infra. Ping them only for that:
+
+| Ping Macs for | App-owners launch a cloud agent for |
+|---------------|-------------------------------------|
 | **TestFlight** archive/upload (`scripts/archive-testflight.sh --confirm`) | Feature code, UI, backend, PRD-PROGRESS |
 | **Date-build bump** `YYYY.MM.DD.N` — **always increment before archive** | Design/docs product decisions inside the app |
-| Xcode / Simulator UI that needs the live Mac display | Reading/writing app source on the Mini checkout |
+| Xcode / Simulator UI that needs the live Mac display | App source edits on the Mini checkout |
 | **CRD / Splashtop** session issues | Following up their own cloud agent run |
 | Worker down, signing failures, ASC / API key / provisioning | Convex `dev` pushes for their own project (when already set up) |
 | Playbook / infra shared by other apps (`template-ios-docs`, kit release process, Mini worker) | App-local README / CLAUDE tweaks |
+
+**Out of scope for Apple Devs:** live-connector work (email, calendar, house). Leave that to the connector owners.
 
 ### TestFlight build numbers (reminder)
 
