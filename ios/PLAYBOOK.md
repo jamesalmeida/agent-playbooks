@@ -16,8 +16,11 @@ Git home: private repo [agent-playbooks](https://github.com/jamesalmeida/agent-p
 |----|--------|
 | Edit, commit, and push on `main` | Create a feature / `cursor/*` branch unless James **explicitly** asks |
 | If James asked for a branch: finish → **merge to `main`** → **delete local + remote** branch | Leave finished branches hanging |
+| TestFlight date-build bumps: land on `main` (merge first if a cloud VM used a PR) | Leave a `CURRENT_PROJECT_VERSION` bump on `cursor/*`, or archive from a pre-merge SHA |
 | One agent per repo at a time (follow up the existing run) | Dual-run two cloud agents on the same repo |
 | Stage **explicit paths** only (`git add path…`) | `git add -A` |
+
+**TestFlight bumps are not an exception.** App-owners bump `CURRENT_PROJECT_VERSION` (`YYYY.MM.DD.N`, never reuse a burned number) themselves and **merge that bump to `main`** (and write What’s New in `docs/TESTFLIGHT-WHATS-NEW.txt`) **before** anyone pulls Tersono to archive. A cloud VM may use a PR only if it is merged to `main` first. Then ping Macs the SHA on `main`. Archiving from a `cursor/*` branch or a pre-merge SHA is a bug. See §3.
 
 James’s latest instruction wins over older “stay off main / always PR” notes. There is **no** standing stay-off-main rule.
 
@@ -76,8 +79,8 @@ App-owners **launch a Cursor cloud agent on a Cursor cloud VM** for product work
 
 | Ping Macs for | App-owners launch a cloud agent for |
 |---------------|-------------------------------------|
-| **TestFlight** archive/upload (`scripts/archive-testflight.sh --confirm`) with What’s New tester notes | Feature code, UI, backend, PRD-PROGRESS |
-| **Date-build bump** `YYYY.MM.DD.N` — **always increment before archive** | Design/docs product decisions inside the app |
+| **TestFlight** archive/upload (`scripts/archive-testflight.sh --confirm`) with What’s New tester notes — ping the **SHA on `main`** after the bump is merged | Feature code, UI, backend, PRD-PROGRESS |
+| Archive from Tersono `origin/main` after that merge — never from `cursor/*` or a pre-merge SHA | **Date-build bump** `YYYY.MM.DD.N` — **app-owners increment themselves** (never reuse a burned number), merge to `main`, write What’s New; Design/docs product decisions inside the app |
 | Xcode / Simulator UI that needs the live Mac display | App source edits on a **Cursor cloud VM** (not Mini unless James asked) |
 | **CRD / Splashtop** session issues | Following up their own cloud agent run |
 | Worker down, signing failures, ASC / API key / provisioning | Convex `dev` pushes for their own project (when already set up) |
@@ -87,11 +90,26 @@ App-owners **launch a Cursor cloud agent on a Cursor cloud VM** for product work
 
 ### TestFlight (hard rules)
 
+#### Cut sequence (bump → merge to main → Macs archives)
+
+When a cut is ready for TestFlight:
+
+1. **App-owner bumps** `CURRENT_PROJECT_VERSION` (`YYYY.MM.DD.N`, never reuse a burned number).
+2. **Merge that bump to `main`** and write What’s New in `docs/TESTFLIGHT-WHATS-NEW.txt`.
+3. **Then ping Macs** the SHA on `main`. Macs archives (`scripts/archive-testflight.sh --confirm` on Tersono).
+
+Hard:
+
+- Do **not** leave the bump on a `cursor/` branch.
+- Cloud VM may use a PR only if it is merged to `main` **before** anyone pulls Tersono to archive.
+- Tersono pull for archive must be `origin/main` after the merge. Archiving from a `cursor/*` branch or a pre-merge SHA is a bug.
+- App-owners stay off `archive-testflight.sh`.
+
 #### Date-build numbers
 
 Format: `YYYY.MM.DD.N` (zero-padded month/day; `N` = nth build that calendar day).
 
-1. **Always increment** `CURRENT_PROJECT_VERSION` **before** archive / TestFlight.
+1. **Always increment** `CURRENT_PROJECT_VERSION` **before** archive / TestFlight. App-owners do this bump and merge it to `main`; Macs do not bump.
 2. Same day → increment `N` only. New day → `YYYY.MM.DD.1`.
 3. **Never reuse a burned number.** Once Apple has seen a build number, it is gone — even if the upload failed after that.
 4. **Never** let Xcode Organizer “Manage Version and Build Number.” That produced marketing version `2027` and requires a new marketing-version train.
