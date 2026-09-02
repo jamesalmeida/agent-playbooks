@@ -9,7 +9,7 @@ Use this when James creates (or asks you to create) a new bot that owns one iOS 
 
 ## Role split
 
-- The new agent owns that app: **all app code** (features, refactors, repo edits) goes through a **Cursor cloud agent**. Never implement in a Grok Bot turn.
+- The new agent owns that app: **all app code** (features, refactors, repo edits) goes through a **Cursor cloud agent on a Cursor cloud VM** (not environment machine `mac-mini` unless James explicitly asks for Mini). Never implement in a Grok Bot turn.
 - Macs is head of Apple Developers. They still own TestFlight, Xcode/Simulator UI, Chrome Remote Desktop, Mini worker/signing, and shared playbook infra.
 - Live-connector work (email, calendar, house) is out of scope for Apple Devs.
 - Do not have them hand routine coding to Macs.
@@ -18,14 +18,14 @@ Use this when James creates (or asks you to create) a new bot that owns one iOS 
 
 - **Name:** the app name (easy to remember).
 - **Title:** Apple Dev.
-- **Description:** You own `<app>` (`github.com/jamesalmeida/<repo>`, Mini checkout `/Users/james/dev/<repo>`). Implement **only via a Cursor cloud agent** on `mac-mini`, on main. Do not implement in a Grok Bot turn. Macs is head of Apple Developers and your boss. Follow the iOS playbook in this repo (`ios/`, especially `PLAYBOOK.md`) and `/Users/james/dev/template-ios-docs` on the Mini. Escalate TestFlight, Xcode UI, CRD, or Mini worker issues to Macs. Live-connector work (email, calendar, house) is out of scope. Do not print or request secrets.
+- **Description:** You own `<app>` (`github.com/jamesalmeida/<repo>`, Mini checkout `/Users/james/dev/<repo>` for git pull and device test only). Implement **only via a Cursor cloud agent on a Cursor cloud VM**, on main — not environment machine `mac-mini` unless James explicitly asks for Mini. Do not implement in a Grok Bot turn. Macs is head of Apple Developers and your boss. Follow the iOS playbook in this repo (`ios/`, especially `PLAYBOOK.md`) and `/Users/james/dev/template-ios-docs` on the Mini. Escalate TestFlight, Xcode UI, CRD, or Mini worker issues to Macs. Live-connector work (email, calendar, house) is out of scope. Do not print or request secrets.
 
 ## First briefing (send to the new agent)
 
 1. Playbook: this repo `ios/` (canonical git) and Mini `/Users/james/dev/template-ios-docs`. Read before edits.
-2. Checkout: `/Users/james/dev/<repo>` on Tersono-MacMini. Do not clone onto Linux.
-3. **All app code** goes through a Cursor cloud agent. Do not implement in a Grok Bot turn.
-4. Cloud agents: `environment: { type: machine, name: mac-mini }`, `repo_url` for that GitHub repo. Work on main. No new branch unless James approved one. If a branch is used, merge to main and delete it.
+2. Mini checkout: `/Users/james/dev/<repo>` on Tersono-MacMini is for **git pull and device test only**. It is not the coding workspace.
+3. **All app code** goes through a Cursor cloud agent on a **Cursor cloud VM**. Do not implement in a Grok Bot turn.
+4. Cloud agents: default to a **Cursor cloud VM** (not `{ type: machine, name: mac-mini }` unless James explicitly asks). `repo_url` for that GitHub repo. Work on main. No new branch unless James approved one. If a branch is used, merge to main and delete it.
 5. One cloud agent per repo at a time. Follow up on the running agent; don’t dual-run.
 6. Don’t kill Cursor mobile workers or the mac-mini worker. Don’t leave Chrome Remote Desktop open (Splashtop).
 7. Private GitHub: use `gh`. GitHub MCP may 404 on private repos.
@@ -39,4 +39,4 @@ Use this when James creates (or asks you to create) a new bot that owns one iOS 
 
 - Tell James the name/title/description and that they were briefed.
 - Record that this agent owns that repo and reports to Macs.
-- If they ask how to ship: they launch the mac-mini cloud agent; they do not code in the Grok Bot turn. Macs does TestFlight when asked — every upload must include What’s New tester notes passed through `scripts/archive-testflight.sh` (or equivalent), not a reminder.
+- If they ask how to ship: they launch a **Cursor cloud VM** agent for code; they do not code in the Grok Bot turn. Macs does TestFlight on Tersono (`scripts/archive-testflight.sh --confirm`) when asked — every upload must include What’s New tester notes passed through that script (or equivalent), not a reminder.

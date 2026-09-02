@@ -27,26 +27,40 @@ If you find leftover “always branch / never push main” text in a copied app 
 
 ## 2. Cloud-agent launch SOP
 
-**All app code** (features, refactors, repo edits) goes through a **Cursor cloud agent**. Do **not** implement in a Grok Bot turn.
+**All iOS app code** (features, refactors, repo edits) launches on a **Cursor cloud VM**. Do **not** implement in a Grok Bot turn.
 
-App-owner and Apple Dev bots launch that agent on the Mac Mini worker — not a Linux cloud VM.
+App-owner and Apple Dev bots launch that agent on a **Cursor cloud VM** — **not** environment machine `mac-mini` — unless James **explicitly** asks for Mini.
 
-### Launch settings
+This wins over any older “coding SOP = Mac Mini worker” note.
+
+Tersono Mini checkout `/Users/james/dev/<repo>` is for **`git pull` and device test only**. It is not the default coding workspace.
+
+### Launch settings (app code)
 
 | Field | Value |
 |-------|--------|
-| **Environment** | `{ type: machine, name: mac-mini }` (private worker / machine env named `mac-mini`) |
+| **Environment** | Cursor **cloud VM** (default). Use `{ type: machine, name: mac-mini }` **only** if James explicitly asks for Mini. |
 | **`repo_url`** | That **app’s** GitHub URL (e.g. `https://github.com/jamesalmeida/memex`) — never a unrelated repo |
-| **Checkout** | `/Users/james/dev/<repo>` on the Mini — do not clone onto Linux |
+| **Mini checkout** | `/Users/james/dev/<repo>` on Tersono — **git pull + device test only**, not where coding agents land work |
 | **Branch** | `main` (see §1) |
-| **Host** | Tersono-MacMini private worker |
+| **Host for TestFlight / archive / Xcode UI** | Tersono-MacMini private worker (Macs) |
 
 ### Hard rules
 
-1. **Never clone onto Linux** for iOS / Xcode / signing / TestFlight work. If the run boots a Linux environment, stop and relaunch with `mac-mini`.
-2. **Do not kill** Cursor mobile workers or the mac-mini worker. Leave other agents’ sessions alone.
-3. **One cloud agent per repo at a time.** If a run for that app is already active, **follow up** that run — do not start a second parallel agent on the same repo.
-4. **Remote desktop:** prefer **Splashtop**. Do **not** leave Chrome Remote Desktop open (it fights Splashtop / the Mini session). Close CRD when done; don’t leave it parked.
+1. **App code → cloud VM.** Do not default to environment machine `mac-mini` for features or refactors. Mini only when James explicitly asks.
+2. **Mini checkout is pull + device test.** `/Users/james/dev/<repo>` is not the coding workspace.
+3. **Xcode / signing / TestFlight stay on Tersono.** Do not archive, sign, or upload from a Linux cloud VM. Macs runs those on the Mini (see §3).
+4. **Do not kill** Cursor mobile workers or the mac-mini worker. Leave other agents’ sessions alone.
+5. **One cloud agent per repo at a time.** If a run for that app is already active, **follow up** that run — do not start a second parallel agent on the same repo.
+6. **Remote desktop:** prefer **Splashtop**. Do **not** leave Chrome Remote Desktop open (it fights Splashtop / the Mini session). Close CRD when done; don’t leave it parked.
+
+### Mini (Tersono) — checkout, TestFlight, Xcode UI
+
+Keep Mini in the loop for:
+
+- **Checkout:** `/Users/james/dev/<repo>` — `git pull` after the cloud agent pushes to `main`; device test on a plugged-in iPhone
+- **TestFlight / archive:** Macs runs `scripts/archive-testflight.sh --confirm` on Tersono, with What’s New tester notes (see §3)
+- **Xcode / Simulator UI** that needs the live Mac display
 
 ### Docs-only / playbook edits on the Mini
 
@@ -56,7 +70,7 @@ When updating this playbook or `/Users/james/dev/AGENTS.md` from a Mini agent: e
 
 ## 3. When to ping Macs (Apple Developers head)
 
-App-owners **launch a Cursor cloud agent** for product work (SwiftUI, Convex, docs in their app). Do not write that code in a Grok Bot turn.
+App-owners **launch a Cursor cloud agent on a Cursor cloud VM** for product work (SwiftUI, Convex, docs in their app). Do not write that code in a Grok Bot turn.
 
 **Macs still owns** TestFlight, Xcode/Simulator UI, Chrome Remote Desktop, Mini worker/signing, and shared playbook infra. Ping them only for that:
 
@@ -64,7 +78,7 @@ App-owners **launch a Cursor cloud agent** for product work (SwiftUI, Convex, do
 |---------------|-------------------------------------|
 | **TestFlight** archive/upload (`scripts/archive-testflight.sh --confirm`) with What’s New tester notes | Feature code, UI, backend, PRD-PROGRESS |
 | **Date-build bump** `YYYY.MM.DD.N` — **always increment before archive** | Design/docs product decisions inside the app |
-| Xcode / Simulator UI that needs the live Mac display | App source edits on the Mini checkout |
+| Xcode / Simulator UI that needs the live Mac display | App source edits on a **Cursor cloud VM** (not Mini unless James asked) |
 | **CRD / Splashtop** session issues | Following up their own cloud agent run |
 | Worker down, signing failures, ASC / API key / provisioning | Convex `dev` pushes for their own project (when already set up) |
 | Playbook / infra shared by other apps (`template-ios-docs`, kit release process, Mini worker) | App-local README / CLAUDE tweaks |

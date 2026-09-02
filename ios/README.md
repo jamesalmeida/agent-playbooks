@@ -6,7 +6,7 @@ Reusable kit for new **James / GSV** iOS repos (pattern from Konteks → Memex �
 
 Copy into a new repo root, fill placeholders, and treat this as **day-one setup** — not optional polish.
 
-**Shared agent ops:** [`PLAYBOOK.md`](PLAYBOOK.md) — main-first branches, cloud-agent launch on `mac-mini`, when to ping Apple Developers / Macs. Git home: [agent-playbooks](https://github.com/jamesalmeida/agent-playbooks) (`ios/`). Mini working copy also at `/Users/james/dev/template-ios-docs`.
+**Shared agent ops:** [`PLAYBOOK.md`](PLAYBOOK.md) — main-first branches, cloud-agent launch on a **Cursor cloud VM** (Mini for checkout / TestFlight / Xcode UI only), when to ping Apple Developers / Macs. Git home: [agent-playbooks](https://github.com/jamesalmeida/agent-playbooks) (`ios/`). Mini working copy also at `/Users/james/dev/template-ios-docs`.
 
 ## Quick start
 
@@ -97,7 +97,7 @@ Do these in order when spinning up an app:
 
 | File | Source of truth for |
 |------|---------------------|
-| `PLAYBOOK.md` | **Cross-app agent ops** (main-first, cloud launch, ping Macs) — Mini-only |
+| `PLAYBOOK.md` | **Cross-app agent ops** (main-first, cloud VM for app code, ping Macs for TestFlight / Xcode) |
 | `CLAUDE.md` | Agent entry: stack, main-first concurrency, **TestFlight script** |
 | `AGENTS.md` | Thin pointer → `CLAUDE.md` |
 | `README.md` | Humans: clone, run, structure |
