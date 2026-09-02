@@ -62,7 +62,7 @@ App-owners **launch a Cursor cloud agent** for product work (SwiftUI, Convex, do
 
 | Ping Macs for | App-owners launch a cloud agent for |
 |---------------|-------------------------------------|
-| **TestFlight** archive/upload (`scripts/archive-testflight.sh --confirm`) | Feature code, UI, backend, PRD-PROGRESS |
+| **TestFlight** archive/upload (`scripts/archive-testflight.sh --confirm`) with What’s New tester notes | Feature code, UI, backend, PRD-PROGRESS |
 | **Date-build bump** `YYYY.MM.DD.N` — **always increment before archive** | Design/docs product decisions inside the app |
 | Xcode / Simulator UI that needs the live Mac display | App source edits on the Mini checkout |
 | **CRD / Splashtop** session issues | Following up their own cloud agent run |
@@ -71,14 +71,25 @@ App-owners **launch a Cursor cloud agent** for product work (SwiftUI, Convex, do
 
 **Out of scope for Apple Devs:** live-connector work (email, calendar, house). Leave that to the connector owners.
 
-### TestFlight build numbers (reminder)
+### TestFlight (hard rules)
+
+#### Date-build numbers
 
 Format: `YYYY.MM.DD.N` (zero-padded month/day; `N` = nth build that calendar day).
 
-1. **Always bump** `CURRENT_PROJECT_VERSION` **before** archive / TestFlight.
+1. **Always increment** `CURRENT_PROJECT_VERSION` **before** archive / TestFlight.
 2. Same day → increment `N` only. New day → `YYYY.MM.DD.1`.
-3. Never let Xcode Organizer “Manage Version and Build Number.”
-4. Ship reply includes build number + TestFlight deep link (`docs/TESTFLIGHT-RELEASE.md` / user rule `ios-commit-push-testflight`).
+3. **Never reuse a burned number.** Once Apple has seen a build number, it is gone — even if the upload failed after that.
+4. **Never** let Xcode Organizer “Manage Version and Build Number.” That produced marketing version `2027` and requires a new marketing-version train.
+5. Ship reply includes build number + TestFlight deep link (`docs/TESTFLIGHT-RELEASE.md` / user rule `ios-commit-push-testflight`).
+
+#### What’s New tester notes (required — not a reminder)
+
+Every TestFlight upload **MUST** include What’s New tester notes. A leftover reminder such as “Don’t forget tester notes” is **not** a completed step.
+
+1. Draft notes from commits since the last upload.
+2. Shape (example): Konteks `2026.08.21.1` — `Build YYYY.MM.DD.N — …` (app name + date-build + short change summary).
+3. Pass the drafted notes through `scripts/archive-testflight.sh` (or equivalent). Do not upload without them.
 
 ---
 

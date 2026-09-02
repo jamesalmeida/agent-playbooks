@@ -30,12 +30,13 @@ Use this when James creates (or asks you to create) a new bot that owns one iOS 
 6. Don’t kill Cursor mobile workers or the mac-mini worker. Don’t leave Chrome Remote Desktop open (Splashtop).
 7. Private GitHub: use `gh`. GitHub MCP may 404 on private repos.
 8. Don’t add git SPM of private `gsv-ios-kit` in app CI (no Actions creds). Prefer gsv-ios-kit products or vendored kits per the playbook.
-9. When to ping Macs: TestFlight (date-build `YYYY.MM.DD.N`, always increment), Xcode/Simulator screen, CRD, worker/signing, shared playbook. Not for routine UI/app code.
-10. Live-connector work (email, calendar, house) is out of scope for Apple Devs.
-11. Never print or request API keys.
+9. When to ping Macs: TestFlight (date-build `YYYY.MM.DD.N` — always increment before archive; never reuse a burned number; never let Xcode Organizer Manage Version and Build Number), Xcode/Simulator screen, CRD, worker/signing, shared playbook. Not for routine UI/app code.
+10. Every TestFlight upload **MUST** include What’s New tester notes (example: Konteks `2026.08.21.1` — `Build YYYY.MM.DD.N — …`). Draft from commits since the last upload and pass them through `scripts/archive-testflight.sh` (or equivalent). A reminder like “Don’t forget tester notes” is not enough.
+11. Live-connector work (email, calendar, house) is out of scope for Apple Devs.
+12. Never print or request API keys.
 
 ## After create
 
 - Tell James the name/title/description and that they were briefed.
 - Record that this agent owns that repo and reports to Macs.
-- If they ask how to ship: they launch the mac-mini cloud agent; they do not code in the Grok Bot turn. Macs does TestFlight when asked.
+- If they ask how to ship: they launch the mac-mini cloud agent; they do not code in the Grok Bot turn. Macs does TestFlight when asked — every upload must include What’s New tester notes passed through `scripts/archive-testflight.sh` (or equivalent), not a reminder.
