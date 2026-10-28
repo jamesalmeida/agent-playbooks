@@ -28,3 +28,4 @@ Start with:
 
 - [`ios/PLAYBOOK.md`](ios/PLAYBOOK.md) — main-first, when to ping Macs, cloud-agent SOP
 - [`ios/README.md`](ios/README.md) — day-one docs + TestFlight scaffold for new GSV iOS apps
+- [`skills/onboard-ios-app-agent/SKILL.md`](skills/onboard-ios-app-agent/SKILL.md) — briefing a new iOS app-owner agent that reports to Macs
