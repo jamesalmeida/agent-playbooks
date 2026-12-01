@@ -1,23 +1,24 @@
 # iOS app docs + release template
 
-> Canonical git copy: [`jamesalmeida/agent-playbooks`](https://github.com/jamesalmeida/agent-playbooks) → `ios/`.
+> Canonical copy: [`jamesalmeida/coding-agent-playbook`](https://github.com/jamesalmeida/coding-agent-playbook) → `ios/`.
 
-Reusable kit for new **James / GSV** iOS repos (pattern from Konteks → Memex → Sidney).
+Reusable day-one kit for new **GSV** iOS repos (pattern from Konteks → Memex → Sidney → Mote).
 
 Copy into a new repo root, fill placeholders, and treat this as **day-one setup** — not optional polish.
 
-**Shared agent ops:** [`PLAYBOOK.md`](PLAYBOOK.md) — main-first branches, cloud-agent launch on a **Cursor cloud VM** (desk machine for checkout / TestFlight / Xcode UI only), when to hand off TestFlight to the Apple Developers head. Git home: [agent-playbooks](https://github.com/jamesalmeida/agent-playbooks) (`ios/`). A working copy may also sit at `~/dev/template-ios-docs`.
+**Shared agent ops:** [`PLAYBOOK.md`](PLAYBOOK.md) — worktree + PR workflow, cross-harness rules (T3 Code, Claude Code, Codex, Grok Bot, Cursor), `com.gsv.*` defaults, and TestFlight guardrails.
 
 ## Quick start
 
 ```bash
-# from the new repo root
-cp -R /path/to/sidney/docs-template/. .
-mv README.app.md README.md   # if you don't already have a README
+# from the new repo root (assuming coding-agent-playbook is cloned at ~/dev/coding-agent-playbook)
+cp -R ~/dev/coding-agent-playbook/ios/. .
+rm -f PLAYBOOK.md README.md .DS_Store
+mv README.app.md README.md
 mkdir -p scripts
-cp scripts/archive-testflight.sh.template scripts/archive-testflight.sh
+mv scripts/archive-testflight.sh.template scripts/archive-testflight.sh
 chmod +x scripts/archive-testflight.sh
-# fill placeholders (see below), then customize PROJECT/SCHEME/dirty paths in the script
+# fill placeholders (see below), then customize PROJECT/SCHEME/dirty paths in scripts/archive-testflight.sh
 ```
 
 ## Placeholder legend
@@ -45,9 +46,9 @@ chmod +x scripts/archive-testflight.sh
 com.gsv.{{APP_NAME_LOWER}}
 ```
 
-Examples: `com.gsv.sidney`, `com.gsv.konteks`, `com.gsv.memex`.
+Examples: `com.gsv.sidney`, `com.gsv.konteks`, `com.gsv.memex`, `com.gsv.mote`.
 
-Do **not** use `com.{{name}}.app`, Xcode’s auto `XC …` ids for the ASC app record, or a random reverse-DNS. Register the explicit App ID in Developer → Identifiers **before** creating the App Store Connect app (ASC only lists already-registered ids).
+Do **not** use `com.{{name}}.app`, `com.jamesalmeida.*`, Xcode’s auto `XC …` ids for the ASC app record, or a random reverse-DNS. Register the explicit App ID in Developer → Identifiers **before** creating the App Store Connect app (ASC only lists already-registered ids).
 
 ### sed helper
 
@@ -55,7 +56,7 @@ Do **not** use `com.{{name}}.app`, Xcode’s auto `XC …` ids for the ASC app r
 APP=sidney
 APP_TITLE=Sidney
 APP_ENV=SIDNEY
-find . -type f \( -name '*.md' -o -name '*.template' -o -name '.env.example' \) ! -path './.git/*' -print0 | xargs -0 sed -i '' \
+find . -type f \( -name '*.md' -o -name '*.sh' -o -name '.env.example' \) ! -path './.git/*' -print0 | xargs -0 sed -i '' \
   -e "s/{{APP_NAME}}/${APP_TITLE}/g" \
   -e "s/{{APP_NAME_LOWER}}/${APP}/g" \
   -e "s/{{APP_NAME_ENV}}/${APP_ENV}/g" \
@@ -66,8 +67,6 @@ find . -type f \( -name '*.md' -o -name '*.template' -o -name '.env.example' \) 
   -e "s/{{YEAR}}/2026/g" \
   -e "s/{{IOS_MIN}}/26.0/g" \
   -e "s/{{TEAM_ID}}/YOUR_TEAM_ID/g"
-mv scripts/archive-testflight.sh.template scripts/archive-testflight.sh
-chmod +x scripts/archive-testflight.sh
 ```
 
 ---
@@ -76,20 +75,21 @@ chmod +x scripts/archive-testflight.sh
 
 Do these in order when spinning up an app:
 
-1. **Scaffold** XcodeGen / Xcode project; sources under `{{APP_NAME}}/` (or `ios/…`).
-2. **Bundle ID** = `com.gsv.{{APP_NAME_LOWER}}` in project settings.
-3. **Team** = `{{TEAM_ID}}` (`DEVELOPMENT_TEAM`).
-4. **Versioning:** marketing `1.0` (or `1.0.0`); build `YYYY.MM.DD.N` (e.g. `2026.07.15.1`). Bump `.N` on each shippable commit. After each TestFlight upload, the ship reply includes the build number **and** the TestFlight deep link (see Archives & TestFlight below).
-5. **`gsv-ios-kit`:** SPM `https://github.com/jamesalmeida/gsv-ios-kit.git` (exactVersion tag), product `GSVAbout` (and `GSVChatUI` / re-exported kits as needed). Bundle `RELEASE-NOTES.md` in the app target. Drop `GSVBuildSection()` into Settings. Do **not** use a local `path:` dep (Xcode can’t open two apps that share a path package). Do **not** vendor upstream monorepo iOS ports into the app — re-export via gsv-ios-kit (`docs/GSV-IOS-KIT.md`). Agents should **suggest kit extractions** for reusable UI instead of rebuilding per app.
-6. **App icon** 1024×1024 **opaque** (no alpha) in `AppIcon.appiconset`.
-7. **Info.plist:** all four `UISupportedInterfaceOrientations` (and `~ipad`) — ASC rejects portrait-only for iPad multitasking. Set `ITSAppUsesNonExemptEncryption` appropriately.
-8. **Capabilities:** only what you use (e.g. HealthKit). Skip iCloud/CloudKit until you actually sync.
-9. **Register App ID** at developer.apple.com → Identifiers (explicit `com.gsv.…`, enable caps).
-10. **Create ASC app** with that bundle ID; SKU e.g. `{{APP_NAME_LOWER}}-ios`; display name `{{APP_NAME}}`. Record the numeric **Apple ID** as `{{APPLE_APP_ID}}` in `docs/TESTFLIGHT-RELEASE.md` + the archive script’s success echo.
-11. **Docs chain** from this template (`CLAUDE.md` + `docs/*`).
-12. **TestFlight script** — copy `scripts/archive-testflight.sh.template` → `scripts/archive-testflight.sh`, fill `PROJECT` / `SCHEME` / dirty paths / `{{APPLE_APP_ID}}`.
-13. **`.env.local`** with `{{APP_NAME_ENV}}_ASC_KEY_ID` + `_ASC_ISSUER_ID` (Admin Team Key; `.p8` in `~/.appstoreconnect/private_keys/`).
-14. **First upload:** `bash scripts/archive-testflight.sh --confirm` (announce first; reply with deep link).
+1. **Confirm name & create private repo** under `jamesalmeida` (public only if asked), cloned at `~/dev/{{APP_NAME_LOWER}}`.
+2. **Scaffold** XcodeGen (`project.yml`) / Xcode project; sources under `{{APP_NAME}}/` (or `ios/…`).
+3. **Bundle ID** = `com.gsv.{{APP_NAME_LOWER}}` in project settings (or explicit casing if specified).
+4. **Team** = `{{TEAM_ID}}` (`DEVELOPMENT_TEAM`).
+5. **Versioning:** marketing `1.0` (or `1.0.0`); build `YYYY.MM.DD.N` (e.g. `2026.12.01.1`). Bump `.N` when cutting a TestFlight build. After each approved TestFlight upload, the ship reply includes the build number **and** the TestFlight deep link.
+6. **`gsv-ios-kit`:** SPM `https://github.com/jamesalmeida/gsv-ios-kit.git` (`exactVersion` tag), product `GSVAbout` (and `GSVChatUI` / re-exported kits as needed). Bundle `RELEASE-NOTES.md` in the app target. Drop `GSVBuildSection()` into Settings. Do **not** use a local `path:` dep (Xcode can’t open two apps that share a path package). Do **not** vendor upstream monorepo iOS ports into the app — re-export via `gsv-ios-kit` (`docs/GSV-IOS-KIT.md`). Suggest kit extractions for reusable UI instead of rebuilding per app.
+7. **App icon:** 1024×1024 **opaque** (no alpha) in `AppIcon.appiconset`.
+8. **Info.plist:** all four `UISupportedInterfaceOrientations` (and `~ipad`) — ASC rejects portrait-only for iPad multitasking. Set `ITSAppUsesNonExemptEncryption` appropriately.
+9. **Capabilities:** only what you use (e.g. HealthKit). Skip iCloud/CloudKit until you actually sync.
+10. **Register App ID** at developer.apple.com → Identifiers (explicit `com.gsv.…`, enable caps).
+11. **Create ASC app** (manual step for James) with that bundle ID; SKU e.g. `{{APP_NAME_LOWER}}-ios`; display name `{{APP_NAME}}`. Record the numeric **Apple ID** as `{{APPLE_APP_ID}}` in `docs/TESTFLIGHT-RELEASE.md` + the archive script’s success echo.
+12. **Docs chain** from this template (`CLAUDE.md`, `AGENTS.md`, `docs/*`).
+13. **TestFlight script:** customize `PROJECT` / `SCHEME` / `DIRTY_PATHS` / `{{APPLE_APP_ID}}` in `scripts/archive-testflight.sh`.
+14. **`.env.local`:** set `{{APP_NAME_ENV}}_ASC_KEY_ID` + `_ASC_ISSUER_ID` (Admin Team Key; `.p8` in `~/.appstoreconnect/private_keys/`).
+15. **First upload:** rehearse with `--archive-only`, then ask before running `bash scripts/archive-testflight.sh --confirm` (reply with build number + deep link).
 
 ---
 
@@ -97,8 +97,8 @@ Do these in order when spinning up an app:
 
 | File | Source of truth for |
 |------|---------------------|
-| `PLAYBOOK.md` | **Cross-app agent ops** (main-first, cloud VM for app code, hand off TestFlight / Xcode to the Apple Developers head) |
-| `CLAUDE.md` | Agent entry: stack, main-first concurrency, **TestFlight script** |
+| `PLAYBOOK.md` | **Cross-app agent ops** (stays in `coding-agent-playbook/ios/`, not copied into apps) |
+| `CLAUDE.md` | Agent entry: stack, worktree/PR rules, **TestFlight script** |
 | `AGENTS.md` | Thin pointer → `CLAUDE.md` |
 | `README.md` | Humans: clone, run, structure |
 | `docs/DESIGN.md` | *What* we're building |
@@ -121,20 +121,21 @@ Do these in order when spinning up an app:
 
 ## Archives & TestFlight (standard)
 
-**Scripted path is primary** — same as Konteks / Memex / Sidney. Do not leave “archive from Xcode Organizer” as the only documented path.
+**Scripted path is primary.** Do not leave “archive from Xcode Organizer” as the only documented path.
 
 ```bash
-bash scripts/archive-testflight.sh --archive-only   # rehearsal
-bash scripts/archive-testflight.sh --confirm        # archive → cloud sign → upload
+bash scripts/archive-testflight.sh --archive-only   # safe local rehearsal
+bash scripts/archive-testflight.sh --confirm        # archive → cloud sign → upload (explicit approval required)
 ```
 
 ### Invariants agents must follow
 
-- **Announce + explicit approval before every `--confirm`** (burns build number at Apple).
+- **Explicit approval before every `--confirm`** (burns a build number and counts against Apple’s daily upload limit; batch meaningful commits first).
+- Archive from a clean, up-to-date `main` checkout after merging the build bump + release notes.
 - Refuse dirty trees that affect the binary; override only with `ALLOW_DIRTY_DEPLOY=1`.
 - **Never let export “Manage Version and Build Number”** — keep committed `YYYY.MM.DD.N`.
 - Team ID `{{TEAM_ID}}`; cloud signing via ASC **Admin** API key.
-- Draft What’s New into `docs/RELEASE-NOTES.md`.
+- Draft What’s New into `docs/RELEASE-NOTES.md` (and `docs/TESTFLIGHT-WHATS-NEW.txt` if used).
 - **Ship reply includes the TestFlight deep link** next to the build number:
   `https://testflight.apple.com/v1/app/{{APPLE_APP_ID}}` (opens TestFlight → this app).
 

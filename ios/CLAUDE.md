@@ -28,11 +28,11 @@ When a screen disagrees with `DESIGN_LANGUAGE.md`, the doc wins. When the doc di
 
 ## Shared library (gsv-ios-kit)
 
-Cross-app SwiftUI for Poaster / Sidney / Memex / Konteks / new GSV apps. **Pin via git `exactVersion`, not `path:`.**
+Cross-app SwiftUI for GSV iOS apps. **Pin via git `exactVersion`, not `path:`.**
 
 - Day one: `GSVAbout` → `GSVBuildSection()` + bundled `RELEASE-NOTES.md`.
 - Chat apps: also link `GSVChatUI` (in-field composer, bubbles, optional action chips).
-- Upstream monorepo kits (no root Package.swift): depend on gsv-ios-kit products (e.g. `ThinkingOrbsKit`) — never vendor copies into this app.
+- Upstream monorepo kits (no root `Package.swift`): depend on `gsv-ios-kit` products (e.g. `ThinkingOrbsKit`) — never vendor copies into this app.
 - **Suggest kit extraction** when building UI other GSV apps need — don’t rebuild the same shell N times. Keep product backends in this app.
 - Details: **`docs/GSV-IOS-KIT.md`**.
 
@@ -56,28 +56,32 @@ Cross-app SwiftUI for Poaster / Sidney / Memex / Konteks / new GSV apps. **Pin v
 2. _Add clone / open / run steps_
 3. Bundle ID must be `{{BUNDLE_ID}}`
 
-## Branch & concurrency (main-first)
+## Branch & concurrency (worktree + PR default)
 
-**Work on `main`.** Do not create a feature branch unless James explicitly asks. If he asked for a branch: merge to `main` when finished, then delete local + remote.
+Work in a **git worktree on a short kebab-case branch** (no tool prefixes like `claude/` or `cursor/`), and merge via PR. Keep `~/dev/{{APP_NAME_LOWER}}` clean on `main` for pulling, merging, device testing, and TestFlight archives. Only edit directly on `main` if explicitly asked.
 
-1. **One cloud agent per repo at a time** — follow up the existing run; do not dual-run.
+1. **Multiple agents may work on this repo at once** — use your own worktree/branch and don’t touch other agents’ sessions.
 2. **Never `git add -A`.** Stage explicit paths; if `git status` shows foreign edits, leave them and say so.
-3. **Unexpected mid-session changes** → another writer; flag, don't absorb silently.
-4. Shared desk-machine ops (cloud launch, when to hand off TestFlight): **`~/dev/template-ios-docs/PLAYBOOK.md`**.
+3. **Clean authorship** — no `Co-Authored-By:` trailers or AI tool footers in commits/PRs.
+4. Shared cross-app iOS rules: **`~/dev/coding-agent-playbook/ios/PLAYBOOK.md`**.
 
-## TestFlight releases (agent-runnable)
+## TestFlight releases (approval required)
 
-`bash scripts/archive-testflight.sh --confirm` ships the committed build to TestFlight (archive → cloud-signed export → upload; needs network). **Commit & push ⇒ TestFlight** for all GSV iOS apps (bump build, update release notes if any, push, then `--confirm`) unless James says not to ship. Other uploads still need clear approval — burns the build number at Apple. `--archive-only` rehearses without uploading.
+`bash scripts/archive-testflight.sh --confirm` archives, cloud-signs, and uploads the committed `main` build to TestFlight.
+
+- **Never upload without explicit approval for that build.** Commit and push freely, batch meaningful commits (daily upload limits), and ask before running `--confirm`.
+- `--archive-only` is safe anytime to rehearse a Release archive without uploading.
+- Always increment `CURRENT_PROJECT_VERSION` (`YYYY.MM.DD.N`, never reuse a burned number), update `docs/RELEASE-NOTES.md`, and merge to `main` before archiving from clean `main`.
 
 Setup: ASC Admin API key → `~/.appstoreconnect/private_keys/`; `{{APP_NAME_ENV}}_ASC_KEY_ID` / `_ASC_ISSUER_ID` in `.env.local`. Full recipe: **`docs/TESTFLIGHT-RELEASE.md`**.
 
 ## iOS conventions
 
-Consult the shared iOS playbook in agent memory (build numbers, `YYYY.MM.DD.N` versioning, etc.). This file is **{{APP_NAME}}-specific** and overrides on conflict.
+Shared iOS ops live in `~/dev/coding-agent-playbook/ios/PLAYBOOK.md`. This file is **{{APP_NAME}}-specific** and overrides on conflict.
 
 - Bundle ID convention across GSV apps: **`com.gsv.{{APP_NAME_LOWER}}`**
-- Marketing version starts at `1.0`; build `YYYY.MM.DD.N` — bump `.N` on each shippable commit
-- After a TestFlight upload, the ship reply includes a tappable deep link:
+- Marketing version starts at `1.0`; build `YYYY.MM.DD.N` — increment before each TestFlight cut
+- After a TestFlight upload, the ship reply includes the build number and tappable deep link:
   **https://testflight.apple.com/v1/app/{{APPLE_APP_ID}}** (see `docs/TESTFLIGHT-RELEASE.md`)
 - Shared UI: **gsv-ios-kit** (`docs/GSV-IOS-KIT.md`) — suggest additions instead of copy-paste across apps
 

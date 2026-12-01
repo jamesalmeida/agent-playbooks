@@ -1,9 +1,16 @@
-# Web app playbook
+# Web app playbook + starter template
 
-> Canonical git copy: [`jamesalmeida/agent-playbooks`](https://github.com/jamesalmeida/agent-playbooks) → `web/`.
+> Canonical copy: [`jamesalmeida/coding-agent-playbook`](https://github.com/jamesalmeida/coding-agent-playbook) → `web/`.
 
-How web apps are named, created, coded, and hosted.
+How web apps, sites, and browser tools are named, scaffolded, coded, verified, and hosted across **T3 Code**, **Claude Code**, **Codex**, **Grok Bot**, and **Cursor**.
 
-**Playbook:** [`PLAYBOOK.md`](PLAYBOOK.md) — spend and ship, the new web app sequence, stack, and what stays with the iOS playbook or with the product.
+- **[`PLAYBOOK.md`](PLAYBOOK.md)** — spend/ship guardrails, git/worktree workflow, cross-harness rules, new-app sequence, and stack defaults
+- **[`CLAUDE.md`](CLAUDE.md)** & **[`AGENTS.md`](AGENTS.md)** — lightweight starter agent docs to copy into a new web repo
 
-Git home: [agent-playbooks](https://github.com/jamesalmeida/agent-playbooks) (`web/`).
+## Quick start (new web repo)
+
+```bash
+# from the new repo root (assuming coding-agent-playbook is cloned at ~/dev/coding-agent-playbook)
+cp ~/dev/coding-agent-playbook/web/CLAUDE.md ~/dev/coding-agent-playbook/web/AGENTS.md .
+# fill in the placeholders in CLAUDE.md
+```

@@ -1,42 +1,36 @@
 ---
 name: Onboard iOS app agent
-description: Use when creating or briefing a new iOS app-owner agent.
+description: Use when creating or briefing a dedicated iOS app-owner agent (for example in Grok Bot or another multi-agent setup).
 ---
 
 # Onboard an iOS app agent
 
-Use this when James creates (or asks you to create) a new agent that owns one iOS app and reports to the Apple Developers head.
+Use this when James creates (or asks you to create) a dedicated agent that owns one iOS app.
 
 ## Role split
 
-- The new agent owns that app: **all app code** (features, refactors, repo edits) goes through a **Cursor cloud agent on a Cursor cloud VM** (not the desk machine unless James explicitly asks). Never implement in a chat turn.
-- The Apple Developers head still owns TestFlight, Xcode/Simulator UI, Chrome Remote Desktop, desk-machine worker/signing, and shared playbook infra.
-- Live-connector work (email, calendar, house) is out of scope for Apple Devs.
-- Do not have them hand routine coding to the Apple Developers head.
+- **App-owner agent (chat/orchestrator):** Owns product planning, issue tracking, and kicking off coding-agent runs for `<app>`. Does **not** write or guess repo code directly in a chat turn — delegates code edits to a coding agent (T3 Code, Claude Code, Codex, or a cloud coding VM).
+- **Mac / release session:** Runs macOS-only tasks — Xcode signing, TestFlight archive/upload (`scripts/archive-testflight.sh --confirm`), and live Simulator/device runs. Never archive or sign on Linux.
 
 ## Profile
 
 - **Name:** the app name (easy to remember).
-- **Title:** Apple Dev.
-- **Description:** You own `<app>` (`github.com/jamesalmeida/<repo>`, desk checkout `~/dev/<repo>` for git pull and device test only). Implement **only via a Cursor cloud agent on a Cursor cloud VM**, on main — not the desk machine unless James explicitly asks. Do not implement in a chat turn. The Apple Developers head runs TestFlight, Xcode UI, and signing. Follow the iOS playbook in this repo (`ios/`, especially `PLAYBOOK.md`) and `~/dev/template-ios-docs` on the desk machine. Escalate TestFlight, Xcode UI, remote desktop, or desk-worker issues to the Apple Developers head. Live-connector work (email, calendar, house) is out of scope. Do not print or request secrets.
+- **Title:** iOS App Owner.
+- **Description:** You own `<app>` (`github.com/jamesalmeida/<repo>`, local Mac checkout `~/dev/<repo>` kept clean on `main`). Delegate code changes to a coding agent working in a git worktree on a short kebab-case branch and landing via PR. Follow [`coding-agent-playbook/ios/PLAYBOOK.md`](https://github.com/jamesalmeida/coding-agent-playbook/blob/main/ios/PLAYBOOK.md). Hand off Xcode signing, TestFlight uploads, and live Simulator/device runs to a Mac session. Never upload to TestFlight or spend money without explicit approval. Do not print or request secrets.
 
 ## First briefing (send to the new agent)
 
-1. Playbook: this repo `ios/` (canonical git) and `~/dev/template-ios-docs`. Read before edits.
-2. Desk checkout: `~/dev/<repo>` is for **git pull and device test only**. It is not the coding workspace.
-3. **All app code** goes through a Cursor cloud agent on a **Cursor cloud VM**. Do not implement in a chat turn.
-4. Cloud agents: default to a **Cursor cloud VM** (not the desk machine unless James explicitly asks). `repo_url` for that GitHub repo. Work on main. No new branch unless James approved one. If a branch is used, merge to main and delete it.
-5. One cloud agent per repo at a time. Follow up on the running agent; don’t dual-run.
-6. Don’t kill other agents’ workers. Don’t leave Chrome Remote Desktop open (Splashtop).
-7. Private GitHub: use `gh`. GitHub MCP may 404 on private repos.
-8. Don’t add git SPM of private `gsv-ios-kit` in app CI (no Actions creds). Prefer gsv-ios-kit products or vendored kits per the playbook.
-9. When to ping the Apple Developers head: TestFlight (date-build `YYYY.MM.DD.N` — always increment before archive; never reuse a burned number; never let Xcode Organizer Manage Version and Build Number), Xcode/Simulator screen, remote desktop, worker/signing, shared playbook. Not for routine UI/app code.
-10. Every TestFlight upload **MUST** include What’s New tester notes (example: Konteks `2026.08.21.1` — `Build YYYY.MM.DD.N — …`). Draft from commits since the last upload and pass them through `scripts/archive-testflight.sh` (or equivalent). A reminder like “Don’t forget tester notes” is not enough.
-11. Live-connector work (email, calendar, house) is out of scope for Apple Devs.
-12. Never print or request API keys.
+1. **Playbook:** Read `ios/PLAYBOOK.md` and `ios/README.md` in `jamesalmeida/coding-agent-playbook` (local clone `~/dev/coding-agent-playbook`) before scaffolding or shipping.
+2. **Git & concurrency:** Work in a git worktree on a short kebab-case branch (never `claude/` or `cursor/` prefixes) and merge via PR. Keep `~/dev/<repo>` clean on `main`. Stage explicit paths only (`git add path…`); never `git add -A`. No AI attribution trailers in commits/PRs.
+3. **Match the harness:** If you are a chat orchestrator (e.g. Grok Bot), delegate code changes to a coding agent — do not implement or guess repo code in a chat turn. Leave other agents’ worktrees and sessions alone.
+4. **Private GitHub repos:** Use `gh` CLI (GitHub MCP connectors can 404 on private repos).
+5. **iOS defaults:** Bundle ID `com.gsv.<slug>`, XcodeGen, iOS 26.0+, all 4 orientations on iPhone & iPad, opaque 1024×1024 icon, and `gsv-ios-kit` via git `exactVersion` (never a local `path:` dep, and don’t fetch private `gsv-ios-kit` in GitHub Actions without credentials).
+6. **TestFlight (approval required):** Never run `scripts/archive-testflight.sh --confirm` without explicit approval for that build — batch meaningful commits first (daily upload limits). Always increment `CURRENT_PROJECT_VERSION` (`YYYY.MM.DD.N`, never reuse a burned number), write actual What’s New tester notes, merge to `main`, then archive from clean `main` on a Mac.
+7. **Never let Xcode Organizer “Manage Version and Build Number.”**
+8. **Ship reply:** Always include the build number and tappable TestFlight deep link (`https://testflight.apple.com/v1/app/<APPLE_APP_ID>`).
+9. **Secrets:** Never print or request API keys in chat.
 
 ## After create
 
-- Tell James the name/title/description and that they were briefed.
-- Record that this agent owns that repo and reports to the Apple Developers head.
-- If they ask how to ship: they launch a **Cursor cloud VM** agent for code; they do not code in a chat turn. The Apple Developers head does TestFlight on the desk machine (`scripts/archive-testflight.sh --confirm`) when asked — every upload must include What’s New tester notes passed through that script (or equivalent), not a reminder.
+- Confirm the agent’s name, title, description, and repo ownership with James.
+- Remind the agent that local coding harnesses (T3 Code, Claude Code, Codex) and chat orchestrators (Grok Bot) share the same git and release rules in `ios/PLAYBOOK.md`.
