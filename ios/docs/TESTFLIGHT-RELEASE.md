@@ -1,8 +1,8 @@
 # TestFlight releases — {{APP_NAME}}
 
-> **Last updated:** YYYY-MM-DD — Scripted path is **primary** (Konteks / Memex / Sidney model).
+> **Last updated:** YYYY-MM-DD — Scripted path is **primary**.
 
-`scripts/archive-testflight.sh` takes a committed build to TestFlight: **archive (Release, generic iOS device) → cloud-signed export → upload**.
+`scripts/archive-testflight.sh` takes a committed `main` build to TestFlight: **archive (Release, generic iOS device) → cloud-signed export → upload**.
 
 ## One-time setup
 
@@ -24,17 +24,18 @@ See `.env.example`.
 ## Shipping a build
 
 ```bash
-bash scripts/archive-testflight.sh --archive-only   # rehearsal
-bash scripts/archive-testflight.sh --confirm        # archive → upload
+bash scripts/archive-testflight.sh --archive-only   # safe local rehearsal
+bash scripts/archive-testflight.sh --confirm        # archive → upload (explicit approval required)
 ```
 
 ### Rules (agents)
 
-- **Announce + explicit approval before every `--confirm`**
-- Refuse dirty binary-affecting paths (`ALLOW_DIRTY_DEPLOY=1` to override)
-- **Never bumps** — committed `YYYY.MM.DD.N` wins (`manageAppVersionAndBuildNumber=false`)
-- Archives in `build/testflight/` (gitignored)
-- **Ship reply always includes the TestFlight deep link** (next to the build number) so James can open the app’s beta page on his phone in one tap
+- **Explicit approval before every `--confirm`** — never auto-upload on commit & push; batch meaningful commits (Apple enforces daily upload limits).
+- **Archive from clean `main`** — merge the `YYYY.MM.DD.N` build bump and What’s New notes to `main` first, then pull clean `origin/main` before running `--confirm`.
+- Refuse dirty binary-affecting paths (`ALLOW_DIRTY_DEPLOY=1` to override).
+- **Never bumps automatically** — committed `YYYY.MM.DD.N` wins (`manageAppVersionAndBuildNumber=false`); never reuse a burned number.
+- Archives in `build/testflight/` (gitignored).
+- **Ship reply always includes the build number + TestFlight deep link** so James can open the app’s beta page on his phone in one tap.
 
 ## Deep link (open TestFlight → {{APP_NAME}})
 
@@ -55,4 +56,4 @@ Per-build deep links aren’t reliably public; app-level is the practical one.
 
 ## What's New
 
-Draft tester notes into `docs/RELEASE-NOTES.md` from commits since last upload.
+Draft tester notes into `docs/RELEASE-NOTES.md` (and `docs/TESTFLIGHT-WHATS-NEW.txt` if used) from commits since the last upload.
