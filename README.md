@@ -15,7 +15,7 @@ gh repo view jamesalmeida/agent-playbooks
 | Path | What |
 |------|------|
 | [`ios/`](ios/) | iOS app docs + agent ops playbook |
-| [`web/`](web/) | Web app playbook |
+| [`web/`](web/) | Web app playbook ([`web/PLAYBOOK.md`](web/PLAYBOOK.md)) |
 | [`skills/`](skills/) | Shared skills / templates agents can reuse |
 
 ## iOS today
